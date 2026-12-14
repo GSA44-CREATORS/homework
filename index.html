@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>숙제</title>
+<meta name="theme-color" content="#f6f5f1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#f6f5f1; --card:#ffffff; --ink:#17181c; --sub:#6d6f78; --faint:#b4b5bb;
+  --line:#e7e5df; --accent:#2f5bea; --accent-soft:#eaf0ff; --today:#17181c;
+  --danger:#d9434a; --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101114; --card:#18191d; --ink:#ececef; --sub:#9a9ca5; --faint:#55575f;
+    --line:#26282e; --accent:#7b9bff; --accent-soft:#1c2440; --today:#ececef; --danger:#ff6b70; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--accent);text-decoration:none}
+
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:28px}
+.eyebrow{font-size:12px;font-weight:600;color:var(--sub);letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:30px;font-weight:800;margin:2px 0 0;letter-spacing:-.03em}
+.hdr-r{display:flex;gap:8px;align-items:center}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill:hover{border-color:var(--faint)}
+.pill.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr;gap:20px} header{align-items:center} h1{font-size:26px}}
+
+/* 달력 */
+.cal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:sticky;top:20px}
+@media (max-width:820px){.cal{position:static}}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-h b{font-size:16px;font-weight:700}
+.nav{display:flex;gap:2px}
+.nav button{width:30px;height:30px;border-radius:8px;color:var(--sub);font-size:16px}
+.nav button:hover{background:var(--bg);color:var(--ink)}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr)}
+.dow span{font-size:11px;color:var(--faint);text-align:center;padding-bottom:6px;font-weight:600}
+.dow span:last-child,.d.sun .n{color:#e0656b}
+.dow span:nth-child(6),.d.sat .n{color:#5a7ee8}
+.days{row-gap:2px}
+.d{position:relative;height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-variant-numeric:tabular-nums}
+.d.out .n{opacity:.3}
+.d.wk{background:var(--accent-soft)}
+.d.wk.first{border-radius:10px 0 0 10px}.d.wk.last{border-radius:0 10px 10px 0}
+.d .n{width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.d:hover .n{background:var(--bg)}
+.d.today .n{background:var(--today);color:var(--bg)!important;font-weight:700}
+.d .dot{position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.cal-f{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.cal-f button{color:var(--accent);font-weight:600}
+
+/* 주간 */
+.wk-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.wk-h .t{font-size:18px;font-weight:700}
+.wk-h .s{font-size:13px;color:var(--sub);margin-left:8px;font-weight:500}
+.day{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.day:last-child{border-bottom:1px solid var(--line)}
+.dl{padding-top:2px}
+.dl .w{font-size:12px;color:var(--sub);font-weight:600}
+.dl .m{font-size:22px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.2}
+.day.is-today .dl .m{color:var(--accent)}
+.day.is-today .dl .w::after{content:" · 오늘";color:var(--accent)}
+.day.past{opacity:.55}
+.items{display:flex;flex-direction:column;gap:10px;min-width:0}
+.empty{color:var(--faint);font-size:13px;padding-top:8px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.it-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sub{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.it h3{margin:0;font-size:15.5px;font-weight:700;flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.it p{margin:6px 0 0;color:var(--sub);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.it .lk{display:inline-flex;margin-top:10px;font-size:13px;font-weight:600}
+.tools{display:flex;gap:4px}
+.tools button{font-size:12px;color:var(--sub);padding:4px 8px;border-radius:6px}
+.tools button:hover{background:var(--bg);color:var(--ink)}
+.tools button.del:hover{color:var(--danger)}
+.add{align-self:flex-start;font-size:13px;color:var(--sub);padding:6px 10px;border:1px dashed var(--line);border-radius:10px}
+.add:hover{color:var(--accent);border-color:var(--accent)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--sub);font-size:14px}
+
+/* 모달 */
+.ov{position:fixed;inset:0;background:rgba(10,10,14,.42);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov.on{display:flex}
+.mo{background:var(--card);border-radius:20px;width:100%;max-width:440px;padding:24px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mo h2{margin:0 0 16px;font-size:19px}
+.mo label{display:block;font-size:12.5px;font-weight:600;color:var(--sub);margin:12px 0 5px}
+.mo input,.mo textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.mo input:focus,.mo textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.mo textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mo .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.btn{border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn.g{color:var(--sub)}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--danger);font-size:13px;margin-top:10px;min-height:1em}
+.wl{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.wl-h{font-size:12px;font-weight:700;color:var(--sub);margin-bottom:8px}
+.wl button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;font-size:13.5px;text-align:left}
+.wl button:hover{background:var(--bg)}
+.wl button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.wl button .c{font-size:12px;color:var(--sub);font-weight:600;white-space:nowrap}
+.wl button.on .c{color:var(--accent)}
+.wl .none{font-size:13px;color:var(--faint);padding:4px 2px}
+.mo input.pin{font-size:24px;letter-spacing:.5em;text-align:center;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Homework</div>
+      <h1>이번 주 숙제</h1>
+    </div>
+    <div class="hdr-r">
+      <button class="pill" id="addTop" hidden>+ 숙제</button>
+      <button class="pill" id="teacher">수정</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <aside class="cal">
+      <div class="cal-h">
+        <b id="calTitle"></b>
+        <div class="nav"><button id="mPrev" aria-label="이전 달">‹</button><button id="mNext" aria-label="다음 달">›</button></div>
+      </div>
+      <div class="dow"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+      <div class="days" id="days"></div>
+      <div class="cal-f"><span id="monthCount"></span><button id="goToday">오늘</button></div>
+      <div class="wl">
+        <div class="wl-h">숙제 있는 주</div>
+        <div id="weekList"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="wk-h">
+        <div><span class="t" id="wkTitle"></span><span class="s" id="wkSub"></span></div>
+        <div class="nav"><button id="wPrev" aria-label="이전 주">‹</button><button id="wNext" aria-label="다음 주">›</button></div>
+      </div>
+      <div id="week"></div>
+    </main>
+  </div>
+</div>
+
+<div class="ov" id="ovLogin">
+  <form class="mo" id="fLogin">
+    <h2>수정 모드</h2>
+    <label for="lpw">비밀번호 6자리</label>
+    <input id="lpw" class="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+    <div class="err" id="lErr"></div>
+    <div class="acts"><button type="button" class="btn g" data-close>취소</button><button class="btn p" id="lGo">확인</button></div>
+  </form>
+</div>
+
+<div class="ov" id="ovEdit">
+  <form class="mo" id="fEdit">
+    <h2 id="eTitle">숙제 추가</h2>
+    <div class="row2">
+      <div><label for="eDue">마감일</label><input id="eDue" type="date" required></div>
+      <div><label for="eSub">과목</label><input id="eSub" maxlength="30" placeholder="파이썬"></div>
+    </div>
+    <label for="eName">제목</label>
+    <input id="eName" maxlength="120" required placeholder="리스트 문제 1~5번">
+    <label for="eBody">내용</label>
+    <textarea id="eBody" maxlength="4000" placeholder="범위, 제출 방법 등"></textarea>
+    <label for="eLink">링크 (선택)</label>
+    <input id="eLink" type="url" maxlength="500" placeholder="https://">
+    <div class="err" id="eErr"></div>
+    <div class="acts"><button type="button" class="btn g" data-close>취소</button><button class="btn p" id="eSave">저장</button></div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://zzvmssovcmaovraebssk.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_OD5J8kRqcpV_ehz_xXaSmA_abKZSzFt';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+  const $ = (id) => document.getElementById(id);
+  const WD = ['일','월','화','수','목','금','토'];
+
+  // 날짜는 모두 기기 현지(한국) 날짜 기준, 한 주는 월~일
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const parse = (s) => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const monday = (d) => addDays(d, -((d.getDay() + 6) % 7));
+  const today = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+  const md = (d) => `${d.getMonth()+1}/${d.getDate()}`;
+  // 그 주의 목요일이 속한 달의 n번째 주
+  function weekName(ws) {
+    const thu = addDays(ws, 3);
+    return `${thu.getMonth()+1}월 ${Math.ceil(thu.getDate() / 7)}번째 주 (${md(ws)} ~ ${md(addDays(ws, 6))})`;
+  }
+
+  let weekStart = monday(today());
+  let month = new Date(today().getFullYear(), today().getMonth(), 1);
+  let items = [];
+  let pw = '';          // 수정 모드 비밀번호 (새로고침하면 사라짐)
+  let editing = null;
+  let loadErr = '';
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800);
+  }
+
+  async function load() {
+    const { data, error } = await sb.from('hw_items').select('*').order('due').order('subject').order('id');
+    loadErr = error ? '숙제를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.' : '';
+    items = data || [];
+    render();
+  }
+
+  function byDay() {
+    const m = {};
+    for (const it of items) (m[it.due] ||= []).push(it);
+    return m;
+  }
+
+  function goWeek(ws) {
+    weekStart = ws;
+    const thu = addDays(ws, 3);
+    month = new Date(thu.getFullYear(), thu.getMonth(), 1);
+    render();
+  }
+
+  function renderCal(map) {
+    const y = month.getFullYear(), mo = month.getMonth();
+    $('calTitle').textContent = `${y}년 ${mo + 1}월`;
+    const start = monday(new Date(y, mo, 1));
+    const wkA = ymd(weekStart), wkB = ymd(addDays(weekStart, 6));
+    const t = ymd(today());
+    const box = $('days'); box.innerHTML = '';
+    let cnt = 0;
+    for (let i = 0; i < 42; i++) {
+      const d = addDays(start, i), k = ymd(d);
+      if (i >= 35 && d.getMonth() !== mo) break;
+      const el = document.createElement('button');
+      el.className = 'd';
+      if (d.getMonth() !== mo) el.classList.add('out');
+      if (d.getDay() === 0) el.classList.add('sun');
+      if (d.getDay() === 6) el.classList.add('sat');
+      if (k === t) el.classList.add('today');
+      if (k >= wkA && k <= wkB) {
+        el.classList.add('wk');
+        if (k === wkA) el.classList.add('first');
+        if (k === wkB) el.classList.add('last');
+      }
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = d.getDate(); el.appendChild(n);
+      if (map[k]) {
+        const dot = document.createElement('span'); dot.className = 'dot'; el.appendChild(dot);
+        if (d.getMonth() === mo) cnt += map[k].length;
+      }
+      el.setAttribute('aria-label', `${d.getMonth()+1}월 ${d.getDate()}일${map[k] ? `, 숙제 ${map[k].length}개` : ''}`);
+      el.onclick = () => { weekStart = monday(d); if (d.getMonth() !== mo) month = new Date(d.getFullYear(), d.getMonth(), 1); render(); };
+      box.appendChild(el);
+    }
+    $('monthCount').textContent = cnt ? `이번 달 숙제 ${cnt}개` : '이번 달 숙제 없음';
+  }
+
+  // 숙제가 있는 주만 모아서 목록으로 (최근 주가 위)
+  function renderWeekList() {
+    const weeks = {};
+    for (const it of items) { const k = ymd(monday(parse(it.due))); weeks[k] = (weeks[k] || 0) + 1; }
+    const keys = Object.keys(weeks).sort().reverse();
+    const box = $('weekList'); box.innerHTML = '';
+    if (!keys.length) { const n = document.createElement('div'); n.className = 'none'; n.textContent = loadErr ? '-' : '아직 숙제 없음'; box.appendChild(n); return; }
+    const cur = ymd(weekStart);
+    for (const k of keys) {
+      const b = document.createElement('button');
+      if (k === cur) b.classList.add('on');
+      const l = document.createElement('span'); l.textContent = weekName(parse(k));
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = `${weeks[k]}개`;
+      b.append(l, c);
+      b.onclick = () => { goWeek(parse(k)); if (innerWidth <= 820) document.querySelector('main').scrollIntoView({ behavior: 'smooth' }); };
+      box.appendChild(b);
+    }
+  }
+
+  function itemEl(it) {
+    const c = document.createElement('article'); c.className = 'it';
+    const top = document.createElement('div'); top.className = 'it-top';
+    if (it.subject) { const s = document.createElement('span'); s.className = 'sub'; s.textContent = it.subject; top.appendChild(s); }
+    const h = document.createElement('h3'); h.textContent = it.title; top.appendChild(h);
+    if (pw) {
+      const tl = document.createElement('div'); tl.className = 'tools';
+      const e = document.createElement('button'); e.textContent = '수정'; e.onclick = () => openEdit(it);
+      const x = document.createElement('button'); x.textContent = '삭제'; x.className = 'del'; x.onclick = () => del(it);
+      tl.append(e, x); top.appendChild(tl);
+    }
+    c.appendChild(top);
+    if (it.body) { const p = document.createElement('p'); p.textContent = it.body; c.appendChild(p); }
+    if (it.link && /^https?:\/\//i.test(it.link)) {
+      const a = document.createElement('a'); a.className = 'lk'; a.href = it.link; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = '링크 열기 ↗'; c.appendChild(a);
+    }
+    return c;
+  }
+
+  function renderWeek(map) {
+    const thisWk = ymd(weekStart) === ymd(monday(today()));
+    $('wkTitle').textContent = thisWk ? '이번 주' : weekName(weekStart);
+    $('wkSub').textContent = thisWk ? weekName(weekStart) : '';
+    document.querySelector('h1').textContent = thisWk ? '이번 주 숙제' : '숙제';
+
+    const box = $('week'); box.innerHTML = '';
+    if (loadErr) { const n = document.createElement('div'); n.className = 'note'; n.textContent = loadErr; box.appendChild(n); return; }
+    const t = ymd(today());
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(weekStart, i), k = ymd(d), list = map[k] || [];
+      if ((i >= 5) && !list.length && !pw) continue;   // 숙제 없는 주말은 접기
+      const row = document.createElement('section'); row.className = 'day';
+      if (k === t) row.classList.add('is-today');
+      if (k < t) row.classList.add('past');
+      row.innerHTML = `<div class="dl"><div class="w">${WD[d.getDay()]}</div><div class="m">${d.getMonth()+1}.${d.getDate()}</div></div>`;
+      const its = document.createElement('div'); its.className = 'items';
+      if (!list.length && !pw) { const e = document.createElement('div'); e.className = 'empty'; e.textContent = '숙제 없음'; its.appendChild(e); }
+      list.forEach((it) => its.appendChild(itemEl(it)));
+      if (pw) { const a = document.createElement('button'); a.className = 'add'; a.textContent = '+ 추가'; a.onclick = () => openEdit(null, k); its.appendChild(a); }
+      row.appendChild(its); box.appendChild(row);
+    }
+  }
+
+  function render() {
+    const map = byDay();
+    renderCal(map); renderWeekList(); renderWeek(map);
+    $('addTop').hidden = !pw;
+    $('teacher').textContent = pw ? '수정 끝내기' : '수정';
+    $('teacher').classList.toggle('solid', !!pw);
+  }
+
+  // 모달
+  const open = (id) => $(id).classList.add('on');
+  const close = (id) => $(id).classList.remove('on');
+  document.querySelectorAll('.ov').forEach((ov) => {
+    ov.addEventListener('click', (e) => { if (e.target === ov || e.target.hasAttribute('data-close')) close(ov.id); });
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.ov.on').forEach((o) => close(o.id)); });
+
+  function openEdit(it, day) {
+    editing = it;
+    $('eTitle').textContent = it ? '숙제 수정' : '숙제 추가';
+    $('eDue').value = it ? it.due : (day || ymd(today()));
+    let last = ''; try { last = localStorage.getItem('hw-last-sub') || ''; } catch (_) {}
+    $('eSub').value = it ? it.subject : last;
+    $('eName').value = it ? it.title : '';
+    $('eBody').value = it ? it.body : '';
+    $('eLink').value = it ? it.link : '';
+    $('eErr').textContent = '';
+    open('ovEdit'); setTimeout(() => $('eName').focus(), 50);
+  }
+
+  const errMsg = (e) => /locked/.test(e.message || '') ? '비밀번호를 너무 많이 틀렸습니다. 10분 뒤에 다시 시도해 주세요.'
+    : /bad password/.test(e.message || '') ? '비밀번호가 맞지 않습니다.' : '저장하지 못했습니다.';
+
+  $('fEdit').onsubmit = async (e) => {
+    e.preventDefault();
+    const due = $('eDue').value, title = $('eName').value.trim();
+    if (!due || !title) return;
+    $('eSave').disabled = true;
+    const { error } = await sb.rpc('hw_save', {
+      pw, p_id: editing ? editing.id : null, p_due: due, p_subject: $('eSub').value.trim(),
+      p_title: title, p_body: $('eBody').value.trim(), p_link: $('eLink').value.trim()
+    });
+    $('eSave').disabled = false;
+    if (error) { $('eErr').textContent = errMsg(error); return; }
+    try { localStorage.setItem('hw-last-sub', $('eSub').value.trim()); } catch (_) {}
+    close('ovEdit'); toast(editing ? '수정됨' : '등록됨');
+    weekStart = monday(parse(due)); month = new Date(parse(due).getFullYear(), parse(due).getMonth(), 1);
+    load();
+  };
+
+  async function del(it) {
+    if (!confirm(`"${it.title}" 숙제를 삭제할까요? 되돌릴 수 없습니다.`)) return;
+    const { error } = await sb.rpc('hw_remove', { pw, p_id: it.id });
+    if (error) { toast(errMsg(error)); return; }
+    toast('삭제됨'); load();
+  }
+
+  // 수정 모드: 6자리 비밀번호
+  $('teacher').onclick = () => {
+    if (pw) { pw = ''; render(); toast('수정 모드 끝'); return; }
+    $('lErr').textContent = ''; $('lpw').value = ''; open('ovLogin'); setTimeout(() => $('lpw').focus(), 50);
+  };
+  $('lpw').addEventListener('input', () => { $('lpw').value = $('lpw').value.replace(/\D/g, '').slice(0, 6); });
+  $('fLogin').onsubmit = async (e) => {
+    e.preventDefault();
+    const v = $('lpw').value;
+    if (!/^\d{6}$/.test(v)) { $('lErr').textContent = '숫자 6자리를 입력해 주세요.'; return; }
+    $('lGo').disabled = true;
+    const { data, error } = await sb.rpc('hw_ok', { pw: v });
+    $('lGo').disabled = false; $('lpw').value = '';
+    if (error) { $('lErr').textContent = errMsg(error); return; }
+    if (data !== true) { $('lErr').textContent = '비밀번호가 맞지 않습니다.'; return; }
+    pw = v; close('ovLogin'); render(); toast('수정 모드');
+  };
+  $('addTop').onclick = () => openEdit(null);
+
+  // 이동
+  $('wPrev').onclick = () => goWeek(addDays(weekStart, -7));
+  $('wNext').onclick = () => goWeek(addDays(weekStart, 7));
+  $('mPrev').onclick = () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); render(); };
+  $('mNext').onclick = () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); render(); };
+  $('goToday').onclick = () => goWeek(monday(today()));
+
+  load();
+})();
+</script>
+</body>
+</html>
