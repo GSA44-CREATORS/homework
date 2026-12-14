@@ -47,7 +47,7 @@ create or replace function public.hw_save(pw text, p_id bigint, p_due date, p_su
 returns bigint language plpgsql security definer set search_path = public as $$
 declare nid bigint;
 begin
-  if not hw_ok(pw) then raise exception 'bad password'; end if;
+  if not hw_ok(pw) then return -1; end if;   -- 틀린 기록이 남도록 예외 대신 -1
   if p_id is null then
     insert into hw_items (due, subject, title, body, link)
     values (p_due, coalesce(p_subject,''), p_title, coalesce(p_body,''), coalesce(p_link,'')) returning id into nid;
@@ -59,11 +59,12 @@ begin
   return nid;
 end $$;
 
-create or replace function public.hw_remove(pw text, p_id bigint) returns void
+create or replace function public.hw_remove(pw text, p_id bigint) returns boolean
 language plpgsql security definer set search_path = public as $$
 begin
-  if not hw_ok(pw) then raise exception 'bad password'; end if;
+  if not hw_ok(pw) then return false; end if;
   delete from hw_items where id = p_id;
+  return true;
 end $$;
 
 revoke all on function public.hw_ok(text) from public;

@@ -372,12 +372,13 @@ h1{font-size:30px;font-weight:800;margin:2px 0 0;letter-spacing:-.03em}
     const due = $('eDue').value, title = $('eName').value.trim();
     if (!due || !title) return;
     $('eSave').disabled = true;
-    const { error } = await sb.rpc('hw_save', {
+    const { data, error } = await sb.rpc('hw_save', {
       pw, p_id: editing ? editing.id : null, p_due: due, p_subject: $('eSub').value.trim(),
       p_title: title, p_body: $('eBody').value.trim(), p_link: $('eLink').value.trim()
     });
     $('eSave').disabled = false;
     if (error) { $('eErr').textContent = errMsg(error); return; }
+    if (data === -1) { $('eErr').textContent = '비밀번호가 맞지 않습니다.'; return; }
     try { localStorage.setItem('hw-last-sub', $('eSub').value.trim()); } catch (_) {}
     close('ovEdit'); toast(editing ? '수정됨' : '등록됨');
     weekStart = monday(parse(due)); month = new Date(parse(due).getFullYear(), parse(due).getMonth(), 1);
@@ -386,8 +387,9 @@ h1{font-size:30px;font-weight:800;margin:2px 0 0;letter-spacing:-.03em}
 
   async function del(it) {
     if (!confirm(`"${it.title}" 숙제를 삭제할까요? 되돌릴 수 없습니다.`)) return;
-    const { error } = await sb.rpc('hw_remove', { pw, p_id: it.id });
+    const { data, error } = await sb.rpc('hw_remove', { pw, p_id: it.id });
     if (error) { toast(errMsg(error)); return; }
+    if (data !== true) { toast('비밀번호가 맞지 않습니다'); return; }
     toast('삭제됨'); load();
   }
 
