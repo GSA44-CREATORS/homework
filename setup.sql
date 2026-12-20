@@ -14,9 +14,12 @@ create table if not exists public.hw_items (
   updated_at timestamptz not null default now()
 );
 create index if not exists hw_items_due_idx on public.hw_items (due);
+-- 미리 넣어 둔 숙제는 show_from(한국 날짜)부터 보임. 비워 두면 넣은 날부터 보임
+alter table public.hw_items add column if not exists show_from date not null default ((now() at time zone 'Asia/Seoul')::date);
 alter table public.hw_items enable row level security;
 drop policy if exists hw_read on public.hw_items;
-create policy hw_read on public.hw_items for select to anon, authenticated using (true);
+create policy hw_read on public.hw_items for select to anon, authenticated
+  using (show_from <= (now() at time zone 'Asia/Seoul')::date);
 revoke insert, update, delete on public.hw_items from anon, authenticated;
 grant select on public.hw_items to anon, authenticated;
 
@@ -73,6 +76,37 @@ revoke all on function public.hw_remove(text, bigint) from public;
 grant execute on function public.hw_ok(text) to anon, authenticated;
 grant execute on function public.hw_save(text, bigint, date, text, text, text, text) to anon, authenticated;
 grant execute on function public.hw_remove(text, bigint) to anon, authenticated;
+
+-- 마감 알림(웹 푸시) 구독. 누구나 자기 기기를 등록·해제만 할 수 있고, 목록은 서버 키로만 읽음
+create table if not exists public.hw_subs (
+  endpoint text primary key check (endpoint ~ '^https://' and char_length(endpoint) <= 1000),
+  p256dh text not null check (char_length(p256dh) <= 200),
+  auth text not null check (char_length(auth) <= 100),
+  created_at timestamptz not null default now()
+);
+alter table public.hw_subs enable row level security;
+revoke all on public.hw_subs from anon, authenticated;
+
+create or replace function public.hw_sub_add(p_endpoint text, p_p256dh text, p_auth text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from hw_subs) >= 3000 then raise exception 'full'; end if;
+  insert into hw_subs (endpoint, p256dh, auth) values (p_endpoint, p_p256dh, p_auth)
+  on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth;
+  return true;
+end $$;
+
+create or replace function public.hw_sub_del(p_endpoint text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from hw_subs where endpoint = p_endpoint;
+  return true;
+end $$;
+
+revoke all on function public.hw_sub_add(text, text, text) from public;
+revoke all on function public.hw_sub_del(text) from public;
+grant execute on function public.hw_sub_add(text, text, text) to anon, authenticated;
+grant execute on function public.hw_sub_del(text) to anon, authenticated;
 
 -- 비밀번호 설정 (000000 자리에 6자리 숫자를 넣고 실행)
 -- insert into public.hw_secret (id, pw_hash) values (1, extensions.crypt('000000', extensions.gen_salt('bf')))
