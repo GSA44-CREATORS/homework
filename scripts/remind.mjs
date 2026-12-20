@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = 'https://zzvmssovcmaovraebssk.supabase.co';
 const VAPID_PUBLIC_KEY = 'BA4ZlJyUVQsyPVRudAZMFoXeMFaxN2vmfJO7zJsB9vSnhJJM2hPf0Gm0kJJjToWEZ_ol8KNjj5FqSUGUCvOcA_A';
-const SITE_URL = 'https://whale7777.github.io/homework/';
+const SITE_URL = 'https://gsa44-creators.github.io/homework/';
 const { SUPABASE_SERVICE_KEY, VAPID_PRIVATE_KEY } = process.env;
 if (!SUPABASE_SERVICE_KEY || !VAPID_PRIVATE_KEY) {
   console.error('SUPABASE_SERVICE_KEY 또는 VAPID_PRIVATE_KEY가 없습니다.');
