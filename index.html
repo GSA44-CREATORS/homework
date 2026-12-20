@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>숙제</title>
 <meta name="theme-color" content="#f6f5f1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -125,6 +128,7 @@ h1{font-size:30px;font-weight:800;margin:2px 0 0;letter-spacing:-.03em}
     </div>
     <div class="hdr-r">
       <button class="pill" id="addTop" hidden>+ 숙제</button>
+      <button class="pill" id="notify" hidden>알림 켜기</button>
       <button class="pill" id="teacher">수정</button>
     </div>
   </header>
@@ -419,6 +423,47 @@ h1{font-size:30px;font-weight:800;margin:2px 0 0;letter-spacing:-.03em}
   $('mNext').onclick = () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); render(); };
   $('goToday').onclick = () => goWeek(monday(today()));
 
+  // 마감 알림 (3일 전, 1일 전). 사이트를 닫아 두어도 웹 푸시로 옴
+  const VAPID_PUBLIC_KEY = 'BA4ZlJyUVQsyPVRudAZMFoXeMFaxN2vmfJO7zJsB9vSnhJJM2hPf0Gm0kJJjToWEZ_ol8KNjj5FqSUGUCvOcA_A';
+  const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const keyBytes = (b64) => { const s = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, (c) => c.charCodeAt(0)); };
+  let pushSub = null;
+
+  function renderNotify() {
+    const b = $('notify'); b.hidden = false;
+    b.textContent = pushSub ? '알림 켜짐' : '알림 켜기';
+    b.classList.toggle('solid', !!pushSub);
+  }
+  async function initNotify() {
+    if (canPush) {
+      try { const reg = await navigator.serviceWorker.register('sw.js'); pushSub = await reg.pushManager.getSubscription(); } catch (_) {}
+    }
+    if (canPush || isIOS) renderNotify();
+  }
+  $('notify').onclick = async () => {
+    if (!canPush) { toast(isIOS && !standalone ? '공유 → 홈 화면에 추가한 뒤, 거기서 알림을 켜 주세요' : '이 브라우저는 알림을 지원하지 않습니다'); return; }
+    const b = $('notify'); b.disabled = true;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if (pushSub) {
+        if (!confirm('마감 알림을 끌까요?')) return;
+        await sb.rpc('hw_sub_del', { p_endpoint: pushSub.endpoint });
+        await pushSub.unsubscribe(); pushSub = null; toast('알림 꺼짐');
+      } else {
+        if (await Notification.requestPermission() !== 'granted') { toast('브라우저 설정에서 이 사이트의 알림을 허용해 주세요'); return; }
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(VAPID_PUBLIC_KEY) });
+        const j = sub.toJSON();
+        const { error } = await sb.rpc('hw_sub_add', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+        if (error) { await sub.unsubscribe(); toast('알림을 등록하지 못했습니다'); return; }
+        pushSub = sub; toast('마감 3일 전, 1일 전 오후 6시에 알려 드려요');
+      }
+    } catch (_) { toast('알림 설정에 실패했습니다'); }
+    finally { b.disabled = false; renderNotify(); }
+  };
+
+  initNotify();
   load();
 })();
 </script>
